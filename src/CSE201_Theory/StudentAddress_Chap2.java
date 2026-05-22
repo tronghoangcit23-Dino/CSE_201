@@ -22,10 +22,10 @@ public class StudentAddress_Chap2 {
         System.out.println(student); 
         System.out.println("Is Honor Student? " + student.isHonorStudent()); 
     }
-}
 
 
-public class Student {
+
+ static class Student {
     // Fields
     private String id;
     private String name;
@@ -77,7 +77,7 @@ public class Student {
     }
 }
 // 3. Class Address (Không có chữ public)
-class Address {
+static class Address {
     private String country;
     private String province;
     private String city;
@@ -99,4 +99,5 @@ class Address {
     public String toString() {
         return street + ", " + city + ", " + province + ", " + country;
     }
+}
 }

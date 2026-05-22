@@ -1,4 +1,4 @@
-package NewProblem;
+package CSE201_Theory;
 
 public class Student {
     
