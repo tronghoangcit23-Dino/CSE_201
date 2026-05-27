@@ -2,54 +2,60 @@ package NewProblem;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
+import java.util.PriorityQueue;
 import java.util.Scanner;
 
 public class EITASKDIS {
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
+        StringBuilder sb = new StringBuilder();
         int n = sc.nextInt();
         int m = sc.nextInt();
 
-        int[] jobs = new int[m];
+        Integer[] jobs = new Integer[m];
         for (int i = 0; i < m; i++) {
             jobs[i] = sc.nextInt();
         }
-
-        // Bước 1: Sắp xếp các công việc theo thời gian hoàn thành (tăng dần)
         Arrays.sort(jobs);
 
-        // Khởi tạo ArrayList lưu thời gian làm việc của n người (ban đầu ai cũng làm 0 thời gian)
-        // Bắt buộc dùng Long để chống tràn số vì tổng thời gian có thể rất lớn
-        ArrayList<Long> workers = new ArrayList<>(n);
-        for (int i = 0; i < n; i++) {
-            workers.add(0L);
-        }
-
-        // Bước 2 & 3: Phân công công việc lớn nhất trước
-        // Duyệt mảng công việc từ cuối về đầu
-        for (int i = m - 1; i >= 0; i--) {
-            // Tìm người làm ít thời gian nhất trong ArrayList
-            int minIndex = 0;
-            long minTime = workers.get(0);
-            
-            for (int j = 1; j < n; j++) {
-                if (workers.get(j) < minTime) {
-                    minTime = workers.get(j);
-                    minIndex = j;
-                }
+        PriorityQueue<Person> workers = new PriorityQueue<>((a, b) -> {
+            int compare = Long.compare(a.time, b.time);
+            if (compare == 0) {
+                compare = a.id - b.id;
             }
-            
-            // Giao công việc hiện tại cho người tìm được
-            long newTime = workers.get(minIndex) + jobs[i];
-            workers.set(minIndex, newTime);
+            return compare;
+        });
+
+        for (int i = 0; i < n; i++) {
+            workers.add(new Person(i));
         }
 
-        // Dùng StringBuilder để gom kết quả và in ra trên 1 dòng
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < n; i++) {
-            sb.append(workers.get(i)).append(" ");
-        }
+        Arrays.sort(jobs, Comparator.reverseOrder());
         
-        System.out.println(sb.toString().trim());
+        for (int i = 0; i < m; i++) {
+            Person minWorker = workers.poll();
+            minWorker.time += jobs[i];
+            workers.offer(minWorker);
+        }
+        Person[] result = new Person[n];
+        for (int i = 0; i < n; i++) {
+            Person worker = workers.poll();
+            result[worker.id] = worker;
+        }
+        for (int i = 0; i < result.length; i++) {
+            sb.append(result[i].time).append(" ");
+        }
+        System.out.println(sb);
+    }
+
+    static class Person {
+        int id;
+        long time = 0;
+
+        public Person(int id) {
+            this.id = id;
+
+        }
     }
 }
